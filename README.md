@@ -55,8 +55,11 @@ The plugin carries the version of the package it ships with. It replaces the old
 All the commands write into the same tree, one dir per resource, so a file one command wrote is current for the others. The base dir is:
 
 - `<session scratchpad>/glab-cli-extras/` when the command runs under a Claude Code session, which Claude Code removes after a few months;
+- `<temp dir>/glab-cli-extras-<uid>/<session id>/` when that session has no scratchpad;
 - else `<temp dir>/glab-cli-extras-<uid>/`, private to the user, which the OS cleans;
 - or `--base-dir` for `glab-watch`, and `--output-dir` for `glab-pipeline inspect` and `glab-search-code`, which names the resource's dir itself.
+
+No command creates a dir named `scratchpad`. Claude Code picks a session's scratchpad by which dir exists, so a tool that creates one can move the session there at its next resume, away from its files. If you pass a dir below your own dir named `scratchpad` in `--base-dir` or `--output-dir`, create that dir first. When a session without a scratchpad gets one later, commands you start after that write there, and the files they wrote before stay in the temp dir.
 
 The resource dirs mirror GitLab's URLs: `<base>/<host>/<group>/<project>/-/pipelines/<id>/`, `.../-/merge_requests/<iid>/`, `.../-/merge_requests/` for `glab-watch mrs`, `.../-/branches/<branch>/` for `glab-watch branch`, and `<base>/<host>/dashboard/merge_requests/` for `glab-watch my-mrs` (`.../layout-action/` or `.../layout-role/` with `--layout`). Each one has a `README.txt` that names its files:
 
@@ -103,7 +106,7 @@ A watcher runs until its resource ends (an MR is merged or closed, a pipeline fi
 
 The exit code is 0 when the watch ends normally, 1 when the resource is not found or the daemon fails, and 2 for a usage error.
 
-One watcher at a time writes a resource dir. A second watcher of the same resource into the same base dir waits up to 5 s for the first one to finish, then exits with 1 and says so; stop the first one, or give the second its own `--base-dir`. Watchers in different base dirs, such as two Claude Code sessions with their own scratchpads, always work side by side: they share one poller of the daemon, and each gets every event into its own files.
+One watcher at a time writes a resource dir. A second watcher of the same resource into the same base dir waits up to 5 s for the first one to finish, then exits with 1 and says so; stop the first one, or give the second its own `--base-dir`. Watchers in different base dirs, such as those of two Claude Code sessions, always work side by side: they share one poller of the daemon, and each gets every event into its own files.
 
 ### Options
 
@@ -167,7 +170,7 @@ Every event has `kind`, `resource`, `seq`, `observed_at` and `data`, and `artifa
 Lifecycle events come with every resource and cannot be filtered out:
 
 - `watch_started`: the current state, in `data.summary`.
-- `watch_degraded`: polling has trouble: `rate_limited`, `auth`, `not_found` or `error`, with a message. It is sent once per kind of trouble, not on every failed poll. The reason `daemon_mismatch` means the running daemon does not know a request this `glab-watch` sends, because it was started from other code of the same protocol version (an editable install that changed since). The watch keeps reporting events, but the files that need the daemon (job logs, thread files, the pipeline dump) stay out of date until you run `glab-watch daemon stop`; the running watchers then start a current daemon and subscribe again.
+- `watch_degraded`: polling has trouble: `rate_limited`, `auth`, `not_found` or `error`, with a message. It is sent once per kind of trouble, not on every failed poll. The reason `daemon_mismatch` means the running daemon does not know a request this `glab-watch` sends, because it was started from other code of the same protocol version (an editable install that changed since). The watch keeps reporting events, but the files that need the daemon (job logs, thread files, the pipeline dump) stay out of date until you run `glab-watch daemon stop`; the running watchers then start a current daemon and subscribe again. The reason `dir_gone` means the session's scratchpad was deleted during the watch: the watch goes on in the new `dir` with the new `changelog`, and the files written before are gone.
 - `watch_ended`: with a `reason`: `merged`, `closed`, `finished`, `not_found`, `until`, `timeout`, `idle`, `session_gone`, or the signal. When the MR or the pipeline had already ended when the watch started, `data.already_ended` is `true` and the status line on stderr says so, for example `ended: finished (already finished when the watch started)`. The exit code is 0.
 
 `mr`:
@@ -236,7 +239,7 @@ The session sees each batch as a message from `glab-watch mr group/project!123`:
 - **Batching.** Events that arrive close together go out as one message: the first event of a burst waits up to 3 s for the rest. A batch above 64 KB is sent as a count per kind; the changelog has the full events.
 - **Priority.** `--message-priority=next` (the default) delivers into the session's running turn, at its next tool round. `now` also delivers into the running turn, ahead of queued work. `later` waits until the session is idle and then starts a new turn.
 - **Rate limits.** Each watcher sends as `glab-watch:<pid>`, and keeps below the session's per-sender limit; messages it cannot send yet are merged into the next one.
-- **Files.** Under a Claude Code session every file goes to `<session scratchpad>/glab-cli-extras/`, in both stream modes.
+- **Files.** Under a Claude Code session every file goes to `<session scratchpad>/glab-cli-extras/`, or to the session's dir in the temp dir when it has no scratchpad, in both stream modes.
 - **Lifetime.** A `claude-message` watcher exits when its session is gone: the socket refuses the message, or the session's record is no longer live. Watchers never outlive their session.
 - **Subagents.** A watcher started from a subagent's Bash messages the main session. Claude Code has no route to a subagent.
 - **Best effort.** The session may drop a message under its own rate limit, or hold it until its user approves it, which a session in bypass-permissions mode does for a sender it cannot verify, see [bypassPermissions sessions](#bypasspermissions-sessions). The changelog always has every event.

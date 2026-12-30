@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any, TextIO
 from urllib.parse import quote
 
+from cli_watch_kit.paths import make_dirs
+
 from glab_cli_extras.gitlab.client import ApiError, GitLabClient, encode_project
 from glab_cli_extras.search.files import output_path
 from glab_cli_extras.store.atomic import atomic_write_bytes, atomic_write_json
@@ -193,7 +195,7 @@ class _Progress:
 async def run_search(options: SearchOptions, client: GitLabClient, stderr: TextIO | None = None) -> SearchSummary:
     progress_stream = stderr if stderr is not None else sys.stderr
     directory = options.directory
-    directory.mkdir(parents=True, exist_ok=True)
+    make_dirs(directory)
     ensure_readme(directory, "search")
     summary = SearchSummary(directory)
     log = _Log(summary.log_file)

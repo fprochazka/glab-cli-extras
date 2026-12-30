@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+from cli_watch_kit.paths import make_dirs
+
 from glab_cli_extras.discussion.formatter import format_discussion
 from glab_cli_extras.discussion.models import Discussion, DraftNote, UserInfo, parse_discussion
 from glab_cli_extras.store.atomic import atomic_write_text
@@ -131,7 +133,7 @@ class ThreadStore:
         self, key: str, filename: str, content: str, *, sig: str | None = None, drafts_sig: str | None = None
     ) -> WriteResult:
         """Write the thread's file if its content or name changed, and record it. Call `save()` afterwards."""
-        self.directory.mkdir(parents=True, exist_ok=True)
+        make_dirs(self.directory)
         digest = content_hash(content)
         old = self.meta.get(key)
         entry = {"filename": filename, "hash": digest}

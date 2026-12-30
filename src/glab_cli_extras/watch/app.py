@@ -14,7 +14,7 @@ from pathlib import Path
 from cli_watch_kit.app import WatchApp
 from cli_watch_kit.events import WATCH_STARTED, Event
 
-from glab_cli_extras import __version__
+from glab_cli_extras import __version__, paths
 from glab_cli_extras.gitlab.refs import ResourceRef
 from glab_cli_extras.watch.source import GlabSource
 
@@ -47,7 +47,7 @@ def sender_name(ref: ResourceRef) -> str:
 
 
 APP = WatchApp(
-    name="glab-cli-extras",
+    name=paths.APP,
     source=GlabSource,
     daemon_module="glab_cli_extras.watch.daemon",
     app_protocol=APP_PROTOCOL,
@@ -55,7 +55,7 @@ APP = WatchApp(
     status_prefix="glab-watch: ",
     envelope_tag="glab-watcher",
     command="glab-watch",
-    env_prefix="GLAB_CLI_EXTRAS_",
+    env_prefix=paths.ENV_PREFIX,
     sender="glab-watch",
     announced=relative_threads_dir,
 )

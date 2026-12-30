@@ -17,8 +17,8 @@ classifiers = [
 ]
 dependencies = [
   "bash-classify>=0.14,<0.15",
-  "cc-blackbox>=0.14.1,<0.15",
-  "cli-watch-kit[claude-code]>=0.2.3,<0.3",
+  "cc-blackbox>=0.18.0,<0.19",
+  "cli-watch-kit[claude-code]>=0.4,<0.5",
   "rich>=14",
   "typer>=0.15",
 ]

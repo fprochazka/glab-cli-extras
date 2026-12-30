@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from cli_watch_kit.paths import make_dirs
+
 from glab_cli_extras.gitlab.client import ApiError, GitLabClient, encode_project
 from glab_cli_extras.gitlab.sync_api import GlabApiError, glab_api_download
 from glab_cli_extras.pipeline.models import Bridge, Job
@@ -145,7 +147,7 @@ def download_one_artefact(job: Job, host: str, project: str, artifacts_dir: Path
         "reason": None,
     }
     job_dir = artifacts_dir / artifact_dir_name(job)
-    job_dir.mkdir(parents=True, exist_ok=True)
+    make_dirs(job_dir)
     zip_path = job_dir / "_artifacts.zip"
     try:
         glab_api_download(f"projects/{encode_project(project)}/jobs/{job.id}/artifacts", str(zip_path), hostname=host)

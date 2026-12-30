@@ -98,7 +98,7 @@ Each batch arrives as one message:
 - **`approvals_changed`**: name who approved and whether it is a human or an AI approver.
 - **`draft_changed`, `reviewers_changed`, `assignees_changed`**: if the caller defined a handover rule, evaluate it now.
 - **`quiet`, `pipeline_stuck`**: act as the caller's purpose says; they report that nothing happened.
-- **`watch_degraded`**: `auth`, tell the user to run `glab auth status`; `rate_limited`, nothing to do; `not_found`, check the ref; `daemon_mismatch`, run `glab-watch daemon stop`, and the watchers continue on a new daemon.
+- **`watch_degraded`**: `auth`, tell the user to run `glab auth status`; `rate_limited`, nothing to do; `not_found`, check the ref; `daemon_mismatch`, run `glab-watch daemon stop`, and the watchers continue on a new daemon; `dir_gone`, the scratchpad was deleted, read the files from the new `dir` the event names.
 - **`watch_ended`**: the reason says why: `merged`, `closed`, `finished`, `until`, `timeout`, `idle`, `not_found`, `session_gone`, or a signal. A background task that ends without a `watch_ended` event ended for an unknown reason. `merged`, `closed` and `finished` are the resource's own end, and `until`, `timeout` and `idle` are the ends you asked for; the caller's purpose decides what follows them. With `already_ended: true`, the resource had already ended when the watch started, so nothing happened while watching.
 - **A watcher that ended for any other reason** while you still need it, and that you did not stop, leaves the resource unwatched. Start the same command again, with all its options, note the new task id, and tell the user in one line. On `not_found`, tell the user instead. When the same resource ends with the same reason again within minutes, do not restart it a second time: report it to the user as a failure.
 
@@ -112,7 +112,7 @@ Stop a watcher by stopping its background task (the task stop tool, or SIGTERM).
 
 ## The files
 
-Each resource has one dir under the session scratchpad, mirroring its GitLab URL, with a `README.txt` that names its files:
+Each resource has one dir under the session scratchpad (or in the temp dir, when the session has none; the header names it), mirroring its GitLab URL, with a `README.txt` that names its files:
 
 - `state.json`: the latest state; `events.jsonl`: every event; `baseline.json`: the watcher's last snapshot.
 - In a pipeline's dir, `job-logs/`: one file per job, the log or a placeholder that says how to download it; and the `glab-pipeline inspect` dump once the pipeline finished.

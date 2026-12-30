@@ -82,7 +82,8 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help=(
             "Directory to write dump files into (default: the pipeline's dir under <session scratchpad>/glab-cli-extras"
-            " under Claude Code, else under <temp dir>/glab-cli-extras-<uid>)."
+            " under Claude Code, under <temp dir>/glab-cli-extras-<uid>/<session id> when the session has no"
+            " scratchpad, else under <temp dir>/glab-cli-extras-<uid>)."
         ),
     )
     inspect_parser.add_argument(
