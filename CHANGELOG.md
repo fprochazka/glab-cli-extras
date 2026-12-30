@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0 (2026-12-30)
+
+Changed:
+
+- Under a Claude Code session without a scratchpad, the commands write into `<temp dir>/glab-cli-extras-<uid>/<session id>/` instead of creating the scratchpad. Each session has its own dir there, so two of them can watch the same MR.
+- A `--base-dir` or `--output-dir` below a missing dir named `scratchpad` is an error, because only Claude Code may create a scratchpad. If the dir is your own, create it first.
+- Needs [cc-blackbox](https://github.com/fprochazka/cc-blackbox) 0.18 and [cli-watch-kit](https://github.com/fprochazka/cli-watch-kit) 0.4.
+
+Fixed:
+
+- The commands write into the scratchpad the Claude Code session really uses, and never create one. Claude Code has a second layout of that dir, `<tmp root>/s/<number>/scratchpad`. The commands always used the first one and created it, and Claude Code, as observed, then moved the session there at its next resume, away from its files. After the upgrade, such a session may start with new files: the first `glab-mr-status` of an MR is a baseline again.
+- `glab-watch` goes on when the session's scratchpad is deleted during the watch. A `watch_degraded` event with the reason `dir_gone` names the new dir.
+
 ## 0.11.3 (2026-11-24)
 
 Changed:
