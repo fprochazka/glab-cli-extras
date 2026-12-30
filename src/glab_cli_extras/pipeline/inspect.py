@@ -22,6 +22,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from cli_watch_kit.paths import make_dirs
+
 from glab_cli_extras.gitlab.client import ApiError, GitLabClient
 from glab_cli_extras.gitlab.refs import ResourceRef
 from glab_cli_extras.gitlab.retry import standalone_client
@@ -257,7 +259,7 @@ def _download_artefacts(opts: InspectOptions, jobs: list[Job], job_ids: tuple[in
     if not selected:
         return []
     artifacts_dir = opts.directory / "artifacts"
-    artifacts_dir.mkdir(parents=True, exist_ok=True)
+    make_dirs(artifacts_dir)
     with ThreadPoolExecutor(max_workers=MAX_PARALLEL) as pool:
         return list(
             pool.map(

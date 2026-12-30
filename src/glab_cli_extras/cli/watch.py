@@ -99,7 +99,9 @@ BaseDirOpt = Annotated[
     typer.Option(
         "--base-dir",
         help="Where the resource dirs go (state.json, logs, threads, events.jsonl). "
-        "Default: <session scratchpad>/glab-cli-extras under Claude Code, else <temp dir>/glab-cli-extras-<uid>.",
+        "Default: <session scratchpad>/glab-cli-extras under Claude Code, "
+        "<temp dir>/glab-cli-extras-<uid>/<session id> when the session has no scratchpad, else "
+        "<temp dir>/glab-cli-extras-<uid>.",
     ),
 ]
 UntilOpt = Annotated[str | None, typer.Option("--until", help="Stop after the first event of this kind.")]

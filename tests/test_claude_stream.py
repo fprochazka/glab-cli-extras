@@ -66,7 +66,7 @@ def stream(mode: str, session: Any, priority: str = "next") -> Any:
 
 def files_dir(base: Path | None, session: Any) -> Path:
     """The resource dir `glab-watch mr` writes, under the session's scratchpad when there is one."""
-    return resource_dir(APP.paths.base_dir(base, getattr(session, "scratchpad_dir", None)), REF)
+    return resource_dir(APP.paths.session_base_dir(session, base), REF)
 
 
 class Receiver:
@@ -115,7 +115,7 @@ def fake_session(socket_path: Path, scratchpad: Path | None = None) -> Any:
         address="personal/fix-the-login-form",
         messaging_socket=socket_path,
         can_receive_messages=True,
-        scratchpad_dir=scratchpad,
+        tool_dir=lambda name: scratchpad / name if scratchpad is not None else None,
         compatibility=SimpleNamespace(compatible=True, reasons=()),
     )
 

@@ -76,7 +76,8 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help=(
             "The dir to write into (default: a new dir <base>/<host>/-/search/<UTC time>-<query>/, where <base> is"
-            " <session scratchpad>/glab-cli-extras under Claude Code, else <temp dir>/glab-cli-extras-<uid>)."
+            " <session scratchpad>/glab-cli-extras under Claude Code, <temp dir>/glab-cli-extras-<uid>/<session id>"
+            " when the session has no scratchpad, else <temp dir>/glab-cli-extras-<uid>)."
         ),
     )
     parser.add_argument(

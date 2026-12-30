@@ -14,6 +14,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from cli_watch_kit.paths import make_dirs
+
 from glab_cli_extras.store.atomic import atomic_write_json
 from glab_cli_extras.store.layout import LOCK_FILE, STATE_FILE
 from glab_cli_extras.store.locks import FileLock
@@ -25,7 +27,7 @@ LOCK_TIMEOUT = 120.0
 @contextmanager
 def locked(directory: Path, timeout: float = LOCK_TIMEOUT) -> Iterator[None]:
     """Hold the dir's lock. Raises `LockTimeout` when another process holds it longer than `timeout`."""
-    directory.mkdir(parents=True, exist_ok=True)
+    make_dirs(directory)
     lock = FileLock(directory / LOCK_FILE)
     lock.acquire(timeout)
     try:

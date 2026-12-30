@@ -21,6 +21,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TextIO
 
+from cli_watch_kit.paths import make_dirs
+
 from glab_cli_extras.discussion import read as discussion_read
 from glab_cli_extras.discussion.models import MrContext
 from glab_cli_extras.events import utc_now_iso
@@ -94,7 +96,7 @@ class MrRead:
         return f"https://{self.ref.host}/{self.ref.project}/-/merge_requests/{self.ref.id}"
 
     def load(self, reset: bool) -> None:
-        self.directory.mkdir(parents=True, exist_ok=True)
+        make_dirs(self.directory)
         ensure_readme(self.directory, "mr")
         path = self.directory / BASELINE_FILE
         if reset:

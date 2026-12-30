@@ -64,7 +64,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--base-dir",
         type=Path,
-        help="Where the resource dirs go. Default: <session scratchpad>/glab-cli-extras under Claude Code, else "
+        help="Where the resource dirs go. Default: <session scratchpad>/glab-cli-extras under Claude Code, "
+        "<temp dir>/glab-cli-extras-<uid>/<session id> when the session has no scratchpad, else "
         "<temp dir>/glab-cli-extras-<uid>.",
     )
     parser.add_argument("--version", action="version", version=f"glab-cli-extras {__version__}")

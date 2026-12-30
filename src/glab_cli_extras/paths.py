@@ -10,19 +10,21 @@ from __future__ import annotations
 import os
 import re
 import sys
-import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from cli_watch_kit.paths import ensure_private_dir as ensure_private_dir
+from cli_watch_kit.paths import AppPaths
 
 if TYPE_CHECKING:
     from cc_blackbox import ActiveSession
 
 
-BASE_DIR_ENV = "GLAB_CLI_EXTRAS_BASE_DIR"
-CACHE_DIR_ENV = "GLAB_CLI_EXTRAS_CACHE_DIR"
 APP = "glab-cli-extras"
+ENV_PREFIX = "GLAB_CLI_EXTRAS_"
+CACHE_DIR_ENV = f"{ENV_PREFIX}CACHE_DIR"
+PATHS = AppPaths(APP, ENV_PREFIX, APP)
+"""The paths of the watch app, `watch.app.APP.paths`, without importing the watch code into the one-shot commands."""
+BASE_DIR_ENV = PATHS.base_dir_env
 
 
 def sanitize_part(value: str) -> str:
@@ -40,11 +42,6 @@ def project_dir(root: Path, host: str, project: str) -> Path:
     return path
 
 
-def _uid_suffix() -> str:
-    getuid = getattr(os, "getuid", None)
-    return str(getuid()) if getuid is not None else (os.environ.get("USERNAME") or "user")
-
-
 def find_session() -> ActiveSession | None:
     """The Claude Code session this process runs under, or None."""
     from cli_watch_kit.claude import find_session as kit_find_session
@@ -52,23 +49,17 @@ def find_session() -> ActiveSession | None:
     return kit_find_session()
 
 
-def base_dir(override: Path | None = None, session: ActiveSession | None = None, *, detect: bool = True) -> Path:
-    """The dir every command writes its resource dirs under.
+def base_dir(override: Path | None = None) -> Path:
+    """The dir every command writes its resource dirs under; glab-watch gets the same one from cli-watch-kit.
 
-    `override` wins, then `GLAB_CLI_EXTRAS_BASE_DIR`. Under a Claude Code session it is `<scratchpad>/glab-cli-extras`,
-    which Claude Code removes after a few months. Otherwise `<temp dir>/glab-cli-extras-<uid>`, private to the user,
-    which the OS cleans. Nothing is kept forever. With `detect`, the session is looked up when none is given.
+    `override` wins, then `GLAB_CLI_EXTRAS_BASE_DIR`. Under a Claude Code session it is `<scratchpad>/glab-cli-extras`
+    in the scratchpad the session uses, which Claude Code removes after a few months, or
+    `<temp dir>/glab-cli-extras-<uid>/<session id>` when the session has none. Without a session it is
+    `<temp dir>/glab-cli-extras-<uid>`. The temp dir is private to the user and the OS cleans it, so nothing is kept
+    forever. Create dirs below it with cli-watch-kit's `make_dirs`, which never creates a scratchpad.
     """
-    if override is not None:
-        return override
-    env = os.environ.get(BASE_DIR_ENV)
-    if env:
-        return Path(env)
-    if session is None and detect:
-        session = find_session()
-    if session is not None and session.scratchpad_dir is not None:
-        return session.scratchpad_dir / APP
-    return ensure_private_dir(Path(tempfile.gettempdir()) / f"{APP}-{_uid_suffix()}")
+    fixed = override is not None or os.environ.get(BASE_DIR_ENV)
+    return PATHS.session_base_dir(None if fixed else find_session(), override)
 
 
 def cache_dir() -> Path:
